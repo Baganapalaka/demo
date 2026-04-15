@@ -8,6 +8,12 @@ if (!isset($_SESSION['user_id'])) {
     exit();
 }
 
+// Если это администратор, перенаправляем в админ-панель
+if (isset($_SESSION['is_admin']) && $_SESSION['is_admin'] === true) {
+    header("Location: admin.php");
+    exit();
+}
+
 $user_id = $_SESSION['user_id'];
 $success_message = '';
 $error_message = '';
