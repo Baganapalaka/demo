@@ -2,13 +2,13 @@
 session_start();
 require_once 'db.php';
 
-// Проверка авторизации
+
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit();
 }
 
-// Если это администратор, перенаправляем в админ-панель
+
 if (isset($_SESSION['is_admin']) && $_SESSION['is_admin'] === true) {
     header("Location: admin.php");
     exit();
@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_review'])) {
     }
 }
 
-// Получаем заявки пользователя
+
 $sql = "SELECT a.*, c.name as course_name, c.type as course_type,
         (SELECT COUNT(*) FROM reviews WHERE application_id = a.id) as has_review
         FROM applications a 
@@ -76,7 +76,7 @@ $result = $stmt->get_result();
 $applications = $result->fetch_all(MYSQLI_ASSOC);
 $stmt->close();
 
-// Получаем отзывы пользователя
+//отзывы
 $reviews_sql = "SELECT r.*, a.id as application_id, c.name as course_name 
                 FROM reviews r 
                 JOIN applications a ON r.application_id = a.id 
@@ -345,6 +345,10 @@ $reviews_stmt->close();
 <body>
     <div class="profile-container">
         <div class="welcome-card">
+        <div class="logo-inline">
+            <img src="img/students_corner.png" alt="Логотип">
+            <h1>Учусь.РФ</h1>
+        </div>
             <div class="header-row">
                 <div>
                     <h2>Добро пожаловать, <?php echo htmlspecialchars($_SESSION['user_fio']); ?>!</h2>

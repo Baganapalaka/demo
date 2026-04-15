@@ -2,7 +2,7 @@
 session_start();
 require_once 'db.php';
 
-// Проверка авторизации
+
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit();
@@ -12,7 +12,7 @@ $user_id = $_SESSION['user_id'];
 $error_message = '';
 $success_message = '';
 
-// Получаем список курсов
+
 $courses_sql = "SELECT id, name, type, description FROM courses ORDER BY type, name";
 $courses_result = $conn->query($courses_sql);
 $courses = $courses_result->fetch_all(MYSQLI_ASSOC);
@@ -181,6 +181,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
     <div class="application-container">
         <div class="form-card">
+        <div class="logo-inline" style="display: flex; align-items: center; justify-content: center; gap: 12px;">
+    <img src="img/students_corner.png" alt="Логотип" style="width: 35px; height: auto;">
+    <h1>Учусь.РФ</h1>
+</div>
             <div class="form-header">
                 <h1>Новая заявка на обучение</h1>
                 <p>Заполните форму для записи на курс</p>

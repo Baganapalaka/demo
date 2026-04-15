@@ -1,6 +1,4 @@
-/* css/style.css */
 
-/* Подключение шрифта Inter из локальной папки fonts-inter */
 @font-face {
     font-family: 'Inter';
     src: url('../fonts-inter/Inter_18pt-Light.ttf') format('truetype');
@@ -62,7 +60,7 @@ body {
     padding: 20px;
 }
 
-/* Контейнер для форм авторизации */
+
 .auth-container {
     background: white;
     border-radius: 20px;
@@ -73,7 +71,7 @@ body {
     padding: 40px;
 }
 
-/* Заголовки */
+
 h1 {
     font-size: 36px;
     font-weight: 700;
@@ -99,7 +97,7 @@ h3 {
     color: #666;
 }
 
-/* Формы */
+
 .form-group {
     margin-bottom: 20px;
 }
@@ -135,7 +133,7 @@ input:hover, select:hover, textarea:hover {
     border-color: #007bff;
 }
 
-/* Кнопки */
+
 .btn {
     padding: 14px 20px;
     font-size: 16px;
@@ -190,7 +188,7 @@ input:hover, select:hover, textarea:hover {
     background: #218838;
 }
 
-/* Сообщения об ошибках и успехе */
+
 .error-message {
     background: #f8d7da;
     color: #721c24;
@@ -215,7 +213,7 @@ input:hover, select:hover, textarea:hover {
     border-left: 4px solid #28a745;
 }
 
-/* Навигация между страницами */
+
 .auth-footer {
     text-align: center;
     margin-top: 25px;
@@ -237,7 +235,7 @@ input:hover, select:hover, textarea:hover {
     text-decoration: underline;
 }
 
-/* Вспомогательный текст */
+
 .helper-text {
     font-size: 12px;
     font-weight: 300;
@@ -246,7 +244,7 @@ input:hover, select:hover, textarea:hover {
     margin-top: 5px;
 }
 
-/* Адаптивность */
+
 @media (max-width: 768px) {
     .auth-container {
         padding: 30px 20px;
@@ -262,5 +260,37 @@ input:hover, select:hover, textarea:hover {
     
     input, .btn {
         font-size: 14px;
+    }
+}
+
+
+.logo-inline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1%;
+}
+
+.logo-inline img {
+    width: 60px;  
+    height: auto;
+    max-height: 50px;  
+}
+
+.logo-inline h1, 
+.logo-inline h2 {
+    margin: 0;
+    line-height: 1.2;
+}
+
+
+@media (max-width: 768px) {
+    .logo-inline img {
+        width: 28px;
+        max-height: 28px;
+    }
+    
+    .logo-inline {
+        gap: 8px;
     }
 }

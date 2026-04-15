@@ -27,7 +27,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!preg_match('/^[\+\d\s\-\(\)]{10,}$/', $phone)) {
         $error = 'Введите корректный номер телефона';
     } else {
-        // Проверка уникальности логина и email
         $check_sql = "SELECT id FROM users WHERE login = ? OR email = ?";
         $check_stmt = $conn->prepare($check_sql);
         $check_stmt->bind_param("ss", $login, $email);
@@ -40,7 +39,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Хэширование пароля
             $hashed_password = password_hash($password, PASSWORD_DEFAULT);
             
-            // Вставка нового пользователя
             $insert_sql = "INSERT INTO users (login, password, fio, phone, email) VALUES (?, ?, ?, ?, ?)";
             $insert_stmt = $conn->prepare($insert_sql);
             $insert_stmt->bind_param("sssss", $login, $hashed_password, $fio, $phone, $email);
@@ -68,7 +66,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
     <div class="auth-container">
+    <div class="logo-inline">
+        <img src="img/students_corner.png" alt="Логотип">
         <h1>Учусь.РФ</h1>
+    </div>
         <h2>Регистрация нового пользователя</h2>
         
         <?php if ($error): ?>

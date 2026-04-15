@@ -2,93 +2,43 @@
 session_start();
 require_once 'db.php';
 
-// Проверка прав администратора
+
 $is_admin = isset($_SESSION['is_admin']) && $_SESSION['is_admin'] === true;
 
+
 if (!$is_admin) {
-    // Если пользователь залогинен но не админ
-    if (isset($_SESSION['user_id'])) {
-        header("Location: profile.php");
-        exit();
-    }
-    
-    // Форма входа для администратора
-    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['admin_login'])) {
-        $stmt = $conn->prepare("SELECT id, password FROM users WHERE login = 'Admin26'");
-        $stmt->execute();
-        $admin = $stmt->get_result()->fetch_assoc();
-        
-        if ($admin && password_verify($_POST['password'], $admin['password'])) {
-            $_SESSION['user_id'] = $admin['id'];
-            $_SESSION['user_login'] = 'Admin26';
-            $_SESSION['user_fio'] = 'Системный Администратор';
-            $_SESSION['is_admin'] = true;
-            header("Location: admin.php");
-            exit();
-        }
-        $error = 'Неверный логин или пароль';
-    }
-    ?>
-    <!DOCTYPE html>
-    <html lang="ru">
-    <head>
-        <meta charset="UTF-8">
-        <title>Вход для администратора - Учусь.РФ</title>
-        <link rel="stylesheet" href="css/style.css">
-        <style>
-            .admin-login-container { max-width: 450px; margin: 100px auto; padding: 0 20px; }
-            .admin-badge { background: #dc3545; color: white; padding: 5px 12px; border-radius: 20px; font-size: 12px; display: inline-block; margin-bottom: 15px; }
-        </style>
-    </head>
-    <body>
-        <div class="admin-login-container">
-            <div class="auth-container">
-                <div style="text-align: center;">
-                    <span class="admin-badge">Администратор</span>
-                    <h1>Учусь.РФ</h1>
-                    <h2>Вход в панель управления</h2>
-                </div>
-                <?php if (isset($error)): ?>
-                    <div class="error-message"><?php echo $error; ?></div>
-                <?php endif; ?>
-                <form method="POST">
-                    <div class="form-group">
-                        <label>Логин</label>
-                        <input type="text" name="login" value="Admin26" readonly style="background:#f5f5f5;">
-                    </div>
-                    <div class="form-group">
-                        <label>Пароль</label>
-                        <input type="password" name="password" required placeholder="Введите пароль Demo20">
-                    </div>
-                    <button type="submit" name="admin_login" class="btn btn-primary">Войти</button>
-                </form>
-                <div class="auth-footer"><a href="login.php">Вернуться на страницу пользователя</a></div>
-            </div>
-        </div>
-    </body>
-    </html>
-    <?php
+    header("Location: login.php");
     exit();
 }
 
-// Обработка изменения статуса
+
+$message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
-    $statuses = ['Новая', 'Идет обучение', 'Обучение завершено'];
-    if (in_array($_POST['new_status'], $statuses)) {
+    $application_id = intval($_POST['application_id']);
+    $new_status = $_POST['new_status'];
+    
+    $allowed = ['Новая', 'Идет обучение', 'Обучение завершено'];
+    if (in_array($new_status, $allowed)) {
         $stmt = $conn->prepare("UPDATE applications SET status = ? WHERE id = ?");
-        $stmt->bind_param("si", $_POST['new_status'], $_POST['application_id']);
-        $stmt->execute();
-        $message = $stmt->affected_rows > 0 ? 'Статус обновлен' : 'Ошибка';
+        $stmt->bind_param("si", $new_status, $application_id);
+        
+        if ($stmt->execute()) {
+            $message = "Статус заявки #$application_id изменен на '$new_status'";
+        } else {
+            $message = "Ошибка: " . $conn->error;
+        }
+        $stmt->close();
     }
 }
 
-// Получение данных
+
 $stats = $conn->query("SELECT 
     COUNT(*) as total,
-    SUM(status = 'Новая') as new_count,
-    SUM(status = 'Идет обучение') as learning_count,
-    SUM(status = 'Обучение завершено') as completed_count
+    SUM(CASE WHEN status = 'Новая' THEN 1 ELSE 0 END) as new_count,
+    SUM(CASE WHEN status = 'Идет обучение' THEN 1 ELSE 0 END) as learning_count,
+    SUM(CASE WHEN status = 'Обучение завершено' THEN 1 ELSE 0 END) as completed_count
 FROM applications")->fetch_assoc();
+
 
 $applications = $conn->query("
     SELECT a.*, u.login, u.fio, u.phone, u.email, c.name as course_name, c.type as course_type
@@ -135,18 +85,22 @@ $applications = $conn->query("
         .user-name { font-weight: 600; }
         .user-contact { color: #666; font-size: 12px; }
         .course-name { font-weight: 500; color: #007bff; }
-        @media (max-width: 768px) { .stats-grid { grid-template-columns: 1fr 1fr; } .admin-header { flex-direction: column; text-align: center; } }
+        .success-message-custom { background: #d4edda; color: #155724; padding: 12px; border-radius: 10px; margin-bottom: 20px; border-left: 4px solid #28a745; }
+        @media (max-width: 768px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
     </style>
 </head>
 <body>
     <div class="admin-container">
         <div class="admin-header">
+        <div class="logo-inline">
+    <img src="img/students_corner.png" alt="Логотип" style="width: 35px; height: auto;">
+    <h1>Учусь.РФ</h1>
+</div>
             <div>
                 <h1 style="margin-bottom: 5px;">Панель управления</h1>
                 <p style="color: #666;">Управление заявками на обучение</p>
             </div>
             <div style="display: flex; gap: 15px; align-items: center;">
-                <span class="admin-badge-header">Администратор: <?php echo htmlspecialchars($_SESSION['user_login']); ?></span>
                 <a href="admin_logout.php" class="btn-logout">Выйти</a>
             </div>
         </div>
@@ -158,8 +112,8 @@ $applications = $conn->query("
             <div class="stat-card completed"><div class="stat-number"><?php echo $stats['completed_count']; ?></div><div>Завершено</div></div>
         </div>
         
-        <?php if (isset($message)): ?>
-            <div class="success-message"><?php echo $message; ?></div>
+        <?php if ($message): ?>
+            <div class="success-message-custom"><?php echo $message; ?></div>
         <?php endif; ?>
         
         <div class="applications-table">
@@ -172,7 +126,9 @@ $applications = $conn->query("
             
             <table id="applicationsTable">
                 <thead>
-                    <tr><th>ID</th><th>Пользователь</th><th>Курс</th><th>Дата начала</th><th>Оплата</th><th>Дата подачи</th><th>Статус</th><th>Действие</th></tr>
+                    <tr>
+                        <th>ID</th><th>Пользователь</th><th>Курс</th><th>Дата начала</th><th>Оплата</th><th>Дата подачи</th><th>Статус</th><th>Действие</th>
+                    </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($applications as $app): ?>
@@ -192,7 +148,7 @@ $applications = $conn->query("
                         <td><?php echo date('d.m.Y H:i', strtotime($app['created_at'])); ?></td>
                         <td><span class="status-badge <?php echo $app['status'] == 'Новая' ? 'new' : ($app['status'] == 'Идет обучение' ? 'learning' : 'completed'); ?>"><?php echo $app['status']; ?></span></td>
                         <td>
-                            <form method="POST">
+                            <form method="POST" style="display: flex; gap: 8px;">
                                 <input type="hidden" name="application_id" value="<?php echo $app['id']; ?>">
                                 <select name="new_status" class="status-select">
                                     <option value="Новая" <?php echo $app['status'] == 'Новая' ? 'selected' : ''; ?>>Новая</option>

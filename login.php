@@ -2,9 +2,8 @@
 session_start();
 require_once 'db.php';
 
-// Если пользователь уже авторизован
+
 if (isset($_SESSION['user_id'])) {
-    // Проверяем, является ли пользователь администратором
     if (isset($_SESSION['is_admin']) && $_SESSION['is_admin'] === true) {
         header("Location: admin.php");
     } else {
@@ -23,7 +22,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($login) || empty($password)) {
         $error = 'Пожалуйста, заполните все поля';
     } else {
-        // Поиск пользователя по логину
         $sql = "SELECT id, login, password, fio FROM users WHERE login = ?";
         $stmt = $conn->prepare($sql);
         $stmt->bind_param("s", $login);
@@ -35,7 +33,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             // Проверка пароля
             if (password_verify($password, $user['password'])) {
-                // Проверяем, является ли пользователь администратором
                 $is_admin = ($user['login'] === 'Admin26');
                 
                 $_SESSION['user_id'] = $user['id'];
@@ -98,7 +95,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body>
     <div class="auth-container">
+    <div class="logo-inline">
+        <img src="img/students_corner.png" alt="Логотип">
         <h1>Учусь.РФ</h1>
+    </div>
         <h2>Вход в личный кабинет</h2>
         
         <?php if ($error): ?>
@@ -130,30 +130,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <a href="register.php">Еще не зарегистрированы? Регистрация</a>
         </div>
         
-        <div class="debug-toggle">
-            <button type="button" onclick="toggleDebug()">Показать отладочную информацию</button>
-        </div>
-        
-        <div class="debug-info" id="debugInfo">
-            <strong>Отладка:</strong><br>
-            <?php
-            // Проверяем существование администратора
-            $check_admin = $conn->query("SELECT id, login FROM users WHERE login = 'Admin26'");
-            if ($check_admin && $check_admin->num_rows > 0) {
-                $admin_data = $check_admin->fetch_assoc();
-                echo "✓ Администратор найден в базе (ID: {$admin_data['id']})<br>";
-            } else {
-                echo "✗ Администратор НЕ найден в базе!<br>";
-            }
-            
-            // Показываем всех пользователей
-            $all_users = $conn->query("SELECT id, login FROM users LIMIT 5");
-            echo "Пользователи в базе: ";
-            while ($u = $all_users->fetch_assoc()) {
-                echo "{$u['login']} ";
-            }
-            ?>
-        </div>
     </div>
     
     <script>
